@@ -12,45 +12,37 @@ public class ThirdPersonCam : MonoBehaviour
     public Transform playerObj;
     public Rigidbody rb;
     public float rotationSpeed;
-    private void Awake()
+
+    private void OnEnable()
     {
-        CinemachineCore.GetInputAxis = GetAxisCustom;
-    }
-    private void OnDestroy()
-    {
-        CinemachineCore.GetInputAxis = Input.GetAxis;
+        PlayerInput.Instance.LookHoldStarted += LockCursor;
+        PlayerInput.Instance.LookHoldCanceled += UnlockCursor;
     }
 
-    private float GetAxisCustom(string axisName)
-    {
-        if (axisName == "Mouse X" || axisName == "Mouse Y")
-            return Input.GetMouseButton(0) ? Input.GetAxis(axisName) : 0f;
 
-        return Input.GetAxis(axisName);
-    }
     private void Start()
     {
-        Cursor.lockState = CursorLockMode.Locked;
+        UnlockCursor();
+    }
+    private void UnlockCursor()
+    {
+       Cursor.lockState = CursorLockMode.None;
+       Cursor.visible = true;
+    }
+
+    private void LockCursor()
+    {
+       Cursor.lockState = CursorLockMode.Locked;
+       Cursor.visible = false;
     }
     private void Update(){
-        if (Input.GetMouseButtonDown(0))
-        {
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
-        }
-        if (Input.GetMouseButtonUp(0))
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
         //rotate orientation
         Vector3 viewDir = player.position - new Vector3(transform.position.x, player.position.y, transform.position.z);
         orientation.forward = viewDir.normalized;
 
         //rotate player object
-        float horizontalInput = Input.GetAxis("Horizontal");
-        float verticalInput = Input.GetAxis("Vertical");
-        Vector3 inputDir = orientation.forward * verticalInput + orientation.right * horizontalInput;
+        Vector2 move = PlayerInput.Instance.Move;
+        Vector3 inputDir = orientation.forward * move.y + orientation.right * move.x;
 
         if(inputDir != Vector3.zero) playerObj.forward = Vector3.Slerp(playerObj.forward, inputDir.normalized, Time.deltaTime * rotationSpeed);
     }

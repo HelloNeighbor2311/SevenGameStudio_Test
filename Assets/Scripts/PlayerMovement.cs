@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
+    [Header("References")]
     [Header("Movement")]
     public float movementSpeed;
     public float groundDrag;
@@ -16,10 +17,8 @@ public class PlayerMovement : MonoBehaviour
     [Header("Ground Check")]
     public float playerHeight;
     public LayerMask whatIsGround;
-    bool grounded;
-
-    float horizontalInput;
-    float verticalInput;
+    private bool grounded;
+    private Vector2 moveInput;
 
     private Vector3 moveDirection;
 
@@ -37,7 +36,6 @@ public class PlayerMovement : MonoBehaviour
         //handle drag
         if(grounded) rb.drag = groundDrag;
         else rb.drag = 0;
-
     }
     private void FixedUpdate()
     {
@@ -47,11 +45,9 @@ public class PlayerMovement : MonoBehaviour
     }
     private void MyInput()
     {
-        horizontalInput = Input.GetAxisRaw("Horizontal");
-        verticalInput = Input.GetAxisRaw("Vertical");
-        if(Input.GetKey(KeyCode.Space) && readyToJump && grounded)
+        moveInput = PlayerInput.Instance.Move;
+        if(PlayerInput.Instance.JumpHold && readyToJump && grounded)
         {
-            Debug.Log("Jump");
             readyToJump = false;
             HandleJump();
             Invoke(nameof(ResetJump), jumpCooldown);
@@ -60,7 +56,7 @@ public class PlayerMovement : MonoBehaviour
     private void MovePlayer()
     {
         //calculate movement direction
-        moveDirection = orientation.forward * verticalInput + orientation.right*horizontalInput;
+        moveDirection = orientation.forward * moveInput.y + orientation.right * moveInput.x;
 
         //on ground
         if(grounded)
@@ -87,5 +83,9 @@ public class PlayerMovement : MonoBehaviour
     private void ResetJump()
     {
         readyToJump = true;
+    }
+    public bool IsMoving()
+    {
+        return moveInput != Vector2.zero;
     }
 }

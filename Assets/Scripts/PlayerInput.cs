@@ -1,0 +1,54 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class PlayerInput : MonoBehaviour
+{
+    public static PlayerInput Instance;
+    private GameInput gameInput;
+    public Vector2 Move => gameInput.Player.Move.ReadValue<Vector2>();
+    public Vector2 Look => gameInput.Player.Look.ReadValue<Vector2>();
+    public bool JumpHold => gameInput.Player.Jump.IsPressed();
+    public bool LookHold => gameInput.Player.LookHold.IsPressed();
+
+    public event Action InteractPressed;
+    public event Action LookHoldStarted;
+    public event Action LookHoldCanceled;
+
+    private void Awake()
+    {
+        Instance = this;
+        gameInput = new GameInput();
+    }
+    private void OnEnable()
+    {
+        gameInput.Player.Enable();
+        gameInput.Player.Interact.performed += OnInteract;
+        gameInput.Player.LookHold.started += OnLookHoldStarted;
+        gameInput.Player.LookHold.canceled += OnLookHoldCanceled;
+    }
+    private void OnDisable()
+    {
+        gameInput.Player.Interact.performed -= OnInteract;
+        gameInput.Player.LookHold.started -= OnLookHoldStarted;
+        gameInput.Player.LookHold.canceled -= OnLookHoldCanceled;
+        gameInput.Player.Enable();
+    }
+
+    private void OnLookHoldCanceled(InputAction.CallbackContext context)
+    {
+        LookHoldCanceled?.Invoke();
+    }
+
+    private void OnLookHoldStarted(InputAction.CallbackContext context)
+    {
+        LookHoldStarted?.Invoke();
+    }
+
+    private void OnInteract(InputAction.CallbackContext context)
+    {
+        InteractPressed?.Invoke();
+    }
+}
