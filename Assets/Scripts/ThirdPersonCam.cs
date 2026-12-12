@@ -15,8 +15,8 @@ public class ThirdPersonCam : MonoBehaviour
 
     private void OnEnable()
     {
-        PlayerInput.Instance.LookHoldStarted += LockCursor;
-        PlayerInput.Instance.LookHoldCanceled += UnlockCursor;
+        PlayerInputReader.Instance.LookHoldStarted += LockCursor;
+        PlayerInputReader.Instance.LookHoldCanceled += UnlockCursor;
     }
 
 
@@ -41,7 +41,7 @@ public class ThirdPersonCam : MonoBehaviour
         orientation.forward = viewDir.normalized;
 
         //rotate player object
-        Vector2 move = PlayerInput.Instance.Move;
+        Vector2 move = PlayerInputReader.Instance.Move;
         Vector3 inputDir = orientation.forward * move.y + orientation.right * move.x;
 
         if(inputDir != Vector3.zero) playerObj.forward = Vector3.Slerp(playerObj.forward, inputDir.normalized, Time.deltaTime * rotationSpeed);

@@ -1,7 +1,9 @@
+using System;
 using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
+    public event Action OnGameOver;
     [Header("References")]
     [Header("Movement")]
     public float movementSpeed;
@@ -17,7 +19,9 @@ public class PlayerMovement : MonoBehaviour
     [Header("Ground Check")]
     public float playerHeight;
     public LayerMask whatIsGround;
+    public LayerMask deadZone;
     private bool grounded;
+    public bool IsJumping { get; private set; }
     private Vector2 moveInput;
 
     private Vector3 moveDirection;
@@ -30,7 +34,11 @@ public class PlayerMovement : MonoBehaviour
     }
     private void Update()
     {
-        grounded = Physics.Raycast(transform.position, Vector3.down, 0.2f, whatIsGround);
+        grounded = !IsJumping && Physics.Raycast(transform.position, Vector3.down, 0.2f, whatIsGround);
+        if(Physics.Raycast(transform.position, Vector3.down, 0.2f, deadZone) == true)
+        {
+            OnGameOver?.Invoke();
+        }
         MyInput();
         SpeedControl();
         //handle drag
@@ -45,8 +53,8 @@ public class PlayerMovement : MonoBehaviour
     }
     private void MyInput()
     {
-        moveInput = PlayerInput.Instance.Move;
-        if(PlayerInput.Instance.JumpHold && readyToJump && grounded)
+        moveInput = PlayerInputReader.Instance.Move;
+        if (PlayerInputReader.Instance.JumpPressed && readyToJump && grounded)
         {
             readyToJump = false;
             HandleJump();
@@ -76,10 +84,37 @@ public class PlayerMovement : MonoBehaviour
     }
     private void HandleJump()
     {
+        IsJumping = true;
+        grounded = false;
         //reset y velocity
         rb.velocity = new Vector3(rb.velocity.x, 0f, rb.velocity.z);
         rb.AddForce(transform.up * jumpForce, ForceMode.Impulse);
     }
+
+    private void OnCollisionEnter(Collision collision) => CheckLanding(collision);
+    private void OnCollisionStay(Collision collision) => CheckLanding(collision);
+
+    private void CheckLanding(Collision collision)
+    {
+        if (!IsJumping || (whatIsGround.value & (1 << collision.gameObject.layer)) == 0)
+            return;
+
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            ContactPoint contact = collision.GetContact(i);
+            if (contact.normal.y < 0.5f)
+                continue;
+
+            // Ignore floor contacts that persist for the first physics step of takeoff.
+            Vector3 groundVelocity = collision.rigidbody ? collision.rigidbody.GetPointVelocity(contact.point) : Vector3.zero;
+            if (Vector3.Dot(rb.GetPointVelocity(contact.point) - groundVelocity, contact.normal) <= 0.1f)
+            {
+                IsJumping = false;
+                return;
+            }
+        }
+    }
+
     private void ResetJump()
     {
         readyToJump = true;

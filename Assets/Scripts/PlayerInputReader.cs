@@ -4,13 +4,15 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerInput : MonoBehaviour
+[DefaultExecutionOrder(-100)]
+public class PlayerInputReader : MonoBehaviour
 {
-    public static PlayerInput Instance;
+    public static PlayerInputReader Instance;
     private GameInput gameInput;
     public Vector2 Move => gameInput.Player.Move.ReadValue<Vector2>();
     public Vector2 Look => gameInput.Player.Look.ReadValue<Vector2>();
     public bool JumpHold => gameInput.Player.Jump.IsPressed();
+    public bool JumpPressed => gameInput.Player.Jump.WasPressedThisFrame();
     public bool LookHold => gameInput.Player.LookHold.IsPressed();
 
     public event Action InteractPressed;

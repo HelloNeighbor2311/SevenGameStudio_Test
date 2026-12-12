@@ -1,37 +1,47 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerInteractor : MonoBehaviour
 {
     public float interactRadius = 2f;
     public LayerMask interactableMask;
+    private Collider[] hits = new Collider[16];
 
-    private void Onnable()
+    private void OnEnable()
     {
-        PlayerInput.Instance.InteractPressed += TryInteract;
+        PlayerInputReader.Instance.InteractPressed += TryInteract;
     }
     private void OnDisable()
     {
-        PlayerInput.Instance.InteractPressed -= TryInteract;
+        if (PlayerInputReader.Instance != null)
+            PlayerInputReader.Instance.InteractPressed -= TryInteract;
     }
 
     private void TryInteract()
     {
-        Collider[] hits = Physics.OverlapSphere(transform.position, interactRadius, interactableMask);
+        var best = GetInteractable();
+        best?.Interact(gameObject);
+    }
+    public IInteractable GetInteractable()
+    {
+        Vector3 origin = transform.position;
+        int count = Physics.OverlapSphereNonAlloc(origin, interactRadius, hits, interactableMask);
         IInteractable best = null;
         float bestDist = float.MaxValue;
-        foreach(var c in hits)
+        for (int i = 0; i < count; i++)
         {
-            if(!c.TryGetComponent(out IInteractable target)) continue;
-            float d = (c.transform.position - transform.position).sqrMagnitude;
+            Collider hit = hits[i];
+            var target = hit.GetComponentInParent<IInteractable>();
+            if (target == null || (target is Behaviour behaviour && !behaviour.isActiveAndEnabled))
+                continue;
+
+            float d = (hit.transform.position - origin).sqrMagnitude;
             if (d < bestDist)
             {
                 best = target;
                 bestDist = d;
             }
-            best?.Interact(gameObject);
         }
+        return best;
     }
 }

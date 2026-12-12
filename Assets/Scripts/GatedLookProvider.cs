@@ -7,8 +7,8 @@ public class GatedLookProvider : MonoBehaviour, AxisState.IInputAxisProvider
 {
     public float GetAxisValue(int axis)
     {
-        if(!PlayerInput.Instance.LookHold) return 0f;
-        Vector2 look = PlayerInput.Instance.Look;
+        if(!PlayerInputReader.Instance.LookHold) return 0f;
+        Vector2 look = PlayerInputReader.Instance.Look;
         switch (axis)
         {
             case 0: return look.x;
