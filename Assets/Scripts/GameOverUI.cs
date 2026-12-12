@@ -15,13 +15,14 @@ public class GameOverUI : MonoBehaviour
         player.OnGameOver += OnGameOverTriggered; 
         retryBtn.onClick.AddListener(() =>
         {
-            Debug.Log("Clicked");
            SceneManager.LoadScene("Scene1"); 
         });
         gameObject.SetActive(false);
     }
     private void OnGameOverTriggered()
     {
+        if (gameObject.activeSelf) return;
+        InputModeManager.instance.EnterUIMode();
         gameObject.SetActive(true);
     }
 }

@@ -21,6 +21,7 @@ public class InteractionUi : MonoBehaviour
     private void Update()
     {
         bool visible = playerInteractor != null && playerInteractor.isActiveAndEnabled
+            && !InputModeManager.instance.IsUIMode
             && playerInteractor.GetInteractable() != null;
         float alpha = visible ? 1f : 0f;
         if (prompt.alpha != alpha)

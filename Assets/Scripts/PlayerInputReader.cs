@@ -1,6 +1,4 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -22,11 +20,13 @@ public class PlayerInputReader : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        gameInput = new GameInput();
+        var modes = InputModeManager.instance;
+        if (modes == null)
+            modes = gameObject.AddComponent<InputModeManager>();
+        gameInput = modes.Actions;
     }
     private void OnEnable()
     {
-        gameInput.Player.Enable();
         gameInput.Player.Interact.performed += OnInteract;
         gameInput.Player.LookHold.started += OnLookHoldStarted;
         gameInput.Player.LookHold.canceled += OnLookHoldCanceled;
@@ -36,7 +36,6 @@ public class PlayerInputReader : MonoBehaviour
         gameInput.Player.Interact.performed -= OnInteract;
         gameInput.Player.LookHold.started -= OnLookHoldStarted;
         gameInput.Player.LookHold.canceled -= OnLookHoldCanceled;
-        gameInput.Player.Enable();
     }
 
     private void OnLookHoldCanceled(InputAction.CallbackContext context)
