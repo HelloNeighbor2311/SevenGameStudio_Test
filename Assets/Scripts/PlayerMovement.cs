@@ -25,6 +25,9 @@ public class PlayerMovement : MonoBehaviour
     private Vector2 moveInput;
 
     private Vector3 moveDirection;
+    private float idleTimer;
+    private float idleQuitTime = 5f;
+    private float idleVelocityThreshold = 0.05f;
 
     private Rigidbody rb;
     private void Start()
@@ -44,6 +47,17 @@ public class PlayerMovement : MonoBehaviour
         //handle drag
         if(grounded) rb.drag = groundDrag;
         else rb.drag = 0;
+        CheckRageQuit();
+    }
+    private void CheckRageQuit()
+    {
+    if (rb.velocity.sqrMagnitude > idleVelocityThreshold * idleVelocityThreshold)
+    {
+        idleTimer = 0f;
+        return;
+    }
+    idleTimer += Time.deltaTime;
+    if (idleTimer >= idleQuitTime) OnGameOver?.Invoke();
     }
     private void FixedUpdate()
     {

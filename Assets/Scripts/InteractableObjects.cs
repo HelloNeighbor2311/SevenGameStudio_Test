@@ -27,7 +27,6 @@ public class InteractableObjects : MonoBehaviour, IInteractable
     }
     private void InteractWithDoor()
     {
-        Debug.Log($"Door {doorId}: hasBeenUsed={hasBeenUsed}, doorCount={GameManager.Instance.doorCount}");
         if (hasBeenUsed) return;
         hasBeenUsed = true;
         bool isFirstDoor = GameManager.Instance.doorCount == 0;
